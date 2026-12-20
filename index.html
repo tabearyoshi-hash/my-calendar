@@ -781,6 +781,111 @@
         border: 1px solid transparent; background: var(--surface-2); margin-top: 4px;
       }
       .hidden { display: none !important; }
+
+      /* ============ 2026-12-21 見やすさの仕上げ（better-ui / figure-docs） ============
+         機能・データ仕様は不変。影は surfaces.md の exact values、角丸は外側=内側+余白、
+         hover は hover 可能環境のみ、タップ時の縮小は控えめ（scale .97）にそろえる。 */
+      :root {
+        --shadow-border: 0px 0px 0px 1px oklch(0 0 0 / 0.06), 0px 1px 2px -1px oklch(0 0 0 / 0.06), 0px 2px 4px 0px oklch(0 0 0 / 0.04);
+        --shadow-border-hover: 0px 0px 0px 1px oklch(0 0 0 / 0.08), 0px 1px 2px -1px oklch(0 0 0 / 0.08), 0px 2px 4px 0px oklch(0 0 0 / 0.06);
+        --ease-out: cubic-bezier(.23, 1, .32, 1);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --shadow-border: 0 0 0 1px oklch(1 0 0 / 0.08);
+          --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
+        }
+      }
+      :root[data-theme="dark"] {
+        --shadow-border: 0 0 0 1px oklch(1 0 0 / 0.08);
+        --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
+      }
+      /* 横スクロール防止の保険（既存の overflow:hidden に加える） */
+      main, .view-scroll, .sheet, #edit-form { max-width: 100%; }
+      img, svg { max-width: 100%; }
+      /* 見出し：名詞句のまま、数字の桁揺れと字間を整える */
+      .view-head h1 { letter-spacing: -.02em; line-height: 1.25; }
+      .view-head h1 .sub { margin-top: 1px; letter-spacing: 0; }
+      .sec-title { min-width: 0; }
+      .sec-title > .count {
+        margin-left: auto; flex: none; padding: 1px 8px; border-radius: var(--radius-full);
+        background: var(--surface-2); color: var(--text-sub); font-size: 11px; line-height: 1.5;
+      }
+      /* カード・時間割表：境界線の代わりに影のリング（forced-colors 用に透明境界を残す） */
+      .card, .tt-wrap, .note-box { border: 1px solid transparent; box-shadow: var(--shadow-border); }
+      .note-box.warn { box-shadow: none; }
+      /* 同心の角丸：シート外側28 = 内側の入力欄12 + 左右余白16、セグメント外側11 = 内側8 + 余白3 */
+      .sheet { border-radius: 28px 28px 0 0; }
+      .seg { border-radius: 11px; }
+      /* 入力欄は境界が分かるように（フォーカス時のアクセント枠は既存指定が優先） */
+      .field input[type="text"], .field input[type="date"], .field input[type="time"],
+      .field textarea, .field select, .search-input, .stamp-toggle { border-color: var(--line); }
+      /* 予定行：時刻を等幅数字でそろえ、タップ面の高さを確保して走査しやすく */
+      .ev-row .colorbar { width: 4px; }
+      .ev-row .main { min-height: 52px; padding: 10px 8px 10px 10px; }
+      .ev-row .time { letter-spacing: .01em; line-height: 1.3; }
+      .ev-row .title { line-height: 1.35; margin-top: 1px; }
+      .ev-row .memo { line-height: 1.35; margin-top: 1px; }
+      /* 月表示：曜日・日付・選択枠を一段はっきりと。チップは行間だけ広げる */
+      .dow-row { font-weight: 600; padding-bottom: 4px; }
+      .cell .dnum { width: 20px; height: 20px; }
+      .cell.selected { box-shadow: 0 0 0 1.5px var(--accent) inset; }
+      .chip { line-height: 1.3; padding: 2px 3px; margin-top: 2px; }
+      /* 凡例（月表示）：今日／選択日／予定／タスクの見分けを一目で */
+      .cal-legend {
+        flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
+        padding: 2px 2px 6px; font-size: 11px; line-height: 1.4; color: var(--text-sub);
+      }
+      .cal-legend .lg { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+      .cal-legend .lg-today {
+        width: 16px; height: 16px; border-radius: 50%; background: var(--today); color: #fff;
+        display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700;
+      }
+      .cal-legend .lg-sel {
+        width: 16px; height: 16px; border-radius: 5px; background: var(--accent-soft);
+        box-shadow: 0 0 0 1.5px var(--accent) inset;
+      }
+      .cal-legend .lg-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+      .cal-legend .lg-box {
+        width: 11px; height: 11px; border-radius: 3px; border: 1.5px solid var(--text-sub); flex: none;
+      }
+      /* 今後・検索：日付見出しを貼り付けて、時間順の現在地を見失わない */
+      .date-head {
+        position: sticky; top: 0; z-index: 2;
+        font-size: 12.5px; font-weight: 700; color: var(--text-sub); font-variant-numeric: tabular-nums;
+        margin: 12px 0 6px; padding: 4px 2px;
+        background: var(--chrome-bg); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+      }
+      .date-head .rel { color: var(--accent); margin-right: 6px; }
+      /* タップ領域44px以上（日付セル・時間割ブロックは列幅の制約内で可能な範囲） */
+      .stamp-tab { min-width: 44px; }
+      #toast button { min-height: 44px; min-width: 44px; }
+      .tt-chip { min-height: 24px; padding-top: 4px; padding-bottom: 4px; }
+      /* タブ：非選択は一段落として、選択中だけが目に入るように */
+      .tabbar button .ic { opacity: .72; }
+      .tabbar button.active .ic { opacity: 1; }
+      /* 浮遊要素にも透明境界（影が消える環境でも輪郭を残す） */
+      #toast, #drag-ghost, .month-flash span { border: 1px solid transparent; }
+      #drag-ghost { border-color: var(--accent); }
+      /* タップ時の動きは控えめに（従来 scale .93 → .97、完了チェック .82 → .92） */
+      .btn, .nav-btn, .tabbar button, .mini-nav, .seg button, .stamp-tab, .stamp-btn, .stamp-toggle, .swatch {
+        transition: transform .16s var(--ease-out), opacity .16s var(--ease-out), background-color .16s var(--ease-out), color .16s var(--ease-out), border-color .16s var(--ease-out), box-shadow .16s var(--ease-out);
+      }
+      .btn:active, .nav-btn:active, .tabbar button:active, .mini-nav:active, .seg button:active,
+      .stamp-tab:active, .stamp-btn:active, .stamp-toggle:active, .swatch:active {
+        transform: scale(.97); opacity: .92;
+      }
+      .ev-row .check:active .box { transform: scale(.92); opacity: .92; }
+      /* hover はマウス等 hover 可能な環境だけ（タッチで貼り付かない） */
+      @media (hover: hover) and (pointer: fine) {
+        .btn:hover, .nav-btn:hover { box-shadow: var(--shadow-border-hover); }
+        .btn.ghost:hover, .btn.primary:hover { box-shadow: none; }
+        .btn.primary:hover { filter: brightness(1.06); }
+        .cell:hover { border-color: var(--accent); }
+        .ev-row .main:hover { background: var(--surface-2); }
+        .tabbar button:hover { color: var(--text); }
+        .tabbar button.active:hover { color: var(--accent); }
+      }
     </style>
   </head>
   <body>
@@ -917,7 +1022,7 @@
 var STORE_KEY = "mycal_safari_store";
 var STORE_VERSION = 1;
 /* アプリの更新日時表示（ツール画面用・日本時間の「YYYY-MM-DD HH:MM」）— 更新のたびにここだけ書き換える */
-var APP_UPDATED = "2026-12-07 03:22";
+var APP_UPDATED = "2026-12-21 05:02";
 var COLORS = ["#e5484d", "#f76b15", "#e5a000", "#30a46c", "#0091ff", "#8e4ec6", "#6e7180"];
 /* ダーク用は同じ色相のまま明度を上げ、彩度を少し落とした別定義（描画時点の実効テーマで選ぶ） */
 var COLORS_DARK = ["#ff7b72", "#ffa25e", "#f5c04a", "#5fd68d", "#5eb2ff", "#c39bf2", "#a7adba"];
@@ -1343,6 +1448,11 @@ function renderMonth() {
     '<button class="nav-btn small" id="mon-today">今日</button>' +
     '<button class="nav-btn" id="mon-next" data-monthnav="1" aria-label="翌月">›</button></div>';
   html += '<div class="dow-row">' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { var wd = (settings.weekStart + i) % 7; return '<span class="' + (wd === 0 ? "sun" : wd === 6 ? "sat" : "") + '">' + WD[wd] + "</span>"; }).join("") + "</div>";
+  html += '<div class="cal-legend" aria-label="凡例">' +
+    '<span class="lg"><span class="lg-today" aria-hidden="true">' + parseKey(t).getDate() + '</span>今日</span>' +
+    '<span class="lg"><span class="lg-sel" aria-hidden="true"></span>選択日</span>' +
+    '<span class="lg"><span class="lg-dot" aria-hidden="true"></span>予定</span>' +
+    '<span class="lg"><span class="lg-box" aria-hidden="true"></span>タスク</span></div>';
   html += '<div class="month-grid" id="month-grid">';
   for (var i = 0; i < 42; i++) {
     var d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
@@ -1793,13 +1903,14 @@ function renderListResults() {
       return (e.title && e.title.toLowerCase().indexOf(q) >= 0) || (e.memo && e.memo.toLowerCase().indexOf(q) >= 0);
     }).sort(function (a, b) { return (a.date || "") < (b.date || "") ? -1 : 1; });
   }
-  html += '<div class="sec-title">' + (q ? "検索結果" : "今後の予定") + '<span class="count">' + upcoming.length + "件</span></div>";
+  html += '<div class="sec-title">' + (q ? "検索結果" : "今後の予定・タスク") + '<span class="count">' + upcoming.length + "件</span></div>";
   if (upcoming.length) {
     var lastDate = null, buf = "";
     upcoming.forEach(function (e) {
       if (e.date !== lastDate) {
         if (lastDate !== null) buf += "</div>";
-        buf += '<div style="font-size:12.5px;font-weight:700;color:var(--text2);margin:12px 2px 6px;">' + (e.date ? fmtJP(e.date) : "期限なし") + '</div><div class="card">';
+        var rel = e.date === t ? "今日" : e.date === addDaysKey(t, 1) ? "明日" : "";
+        buf += '<div class="date-head">' + (rel ? '<span class="rel">' + rel + "</span>" : "") + (e.date ? fmtJP(e.date) : "期限なし") + '</div><div class="card">';
         lastDate = e.date;
       }
       buf += rowHTML(e);
