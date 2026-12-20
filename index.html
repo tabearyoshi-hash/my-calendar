@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" type="image/png" href="apple-touch-icon.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <title>マイカレンダー（Safari版）</title>
+    <title>マイカレンダー（Safari版） v1.0</title>
     <script>
       /* テーマ設定を描画前に反映してちらつきを防ぐ */
       (function () {
@@ -1999,7 +1999,7 @@ function renderTools() {
     (state.reminders.length ? '<button class="btn block danger" id="t-rem-clear">リマインダー表示をクリア（' + state.reminders.length + '件）</button>' : "") +
     "</div></div>";
 
-  html += '<p class="app-version">アプリ更新日：' + APP_UPDATED + '</p>';
+  html += '<p class="app-version">マイカレンダー v1.0 ・ アプリ更新日：' + APP_UPDATED + '</p>';
   html += "</div>";
   el.innerHTML = html;
   var toolsScr = el.querySelector(".view-scroll");
